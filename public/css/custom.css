@@ -1,0 +1,51 @@
+.content-wrapper .container {
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+.form-control,
+.custom-select {
+  background-color: #2b2f3a !important;  /* fondo del input */
+  color: #e9ecef !important;             /* texto */
+  border-color: #495057 !important;
+  caret-color: #e9ecef !important;
+}
+.form-control:focus {
+  background-color: #2f3441 !important;
+  color: #ffffff !important;
+  border-color: #6c757d !important;
+  box-shadow: none !important;
+}
+.form-control::placeholder {
+  color: #adb5bd !important; /* placeholder visible en dark */
+  opacity: 1;
+}
+/* Botón/adorno de input-group a juego en dark */
+.input-group-text,
+.btn.btn-outline-secondary {
+  background-color: #2b2f3a !important;
+  color: #e9ecef !important;
+  border-color: #495057 !important;
+}
+
+/* Inputs deshabilitados/solo lectura en dark */
+.form-control:disabled,
+.form-control[readonly] {
+  background-color: #343a40 !important;
+  color: #adb5bd !important;
+  opacity: 1 !important; /* evita que se vea apagado */
+}
+
+/* ⚠️ Fix para Chrome/Edge: autocompletado en dark mode */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #e9ecef !important;
+  caret-color: #e9ecef !important;
+  /* Cubrimos el color amarillo/gris de autofill con el fondo dark */
+  -webkit-box-shadow: 0 0 0 1000px #2b2f3a inset !important;
+  box-shadow: 0 0 0 1000px #2b2f3a inset !important;
+  transition: background-color 9999s ease-out 0s !important; /* hack para evitar parpadeo */
+}
