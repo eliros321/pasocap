@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class GestionProyecto extends Model
 {
-     protected $fillable = [
+    protected $fillable = [
         'proyecto_id',
         'fecha_inicio',
         'fecha_fin',
@@ -26,5 +26,10 @@ class GestionProyecto extends Model
     public function proyecto()
     {
         return $this->belongsTo(Proyecto::class);
+    }
+
+    public function contratos()
+    {
+        return $this->hasMany(Contrato::class, 'gproyecto_id');
     }
 }

@@ -107,21 +107,31 @@
 @endsection
 
 @push('css')
-  {{-- Select2 (Bootstrap 4 theme) --}}
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css">
+ 
 @endpush
 
 @push('js')
 
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
   <script>
 
     $(document).ready(function() {
-        $('#proyecto_id').select2({
-            theme: 'bootstrap4',
-            placeholder: 'Seleccione un proyecto',
-            allowClear: true
+        // Inicializa select2 solo cuando el modal se muestra
+        $('#modalGestion').on('shown.bs.modal', function() {
+            $('#proyecto_id').select2({
+                theme: 'bootstrap4',
+                placeholder: 'Seleccione un proyecto',
+                allowClear: true
+            });
         });
     });
+
+
 
   $(function () {
     // CSRF
@@ -168,24 +178,36 @@
       $('#formGestion')[0].reset();
     });
 
+    $('#modalGestion').on('hidden.bs.modal', function() {
+        $('#proyecto_id').select2('destroy');
+    });
+
     // Editar
     $('#tablaGestion').on('click', '.btn-edit', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      clearErrors();
+        e.preventDefault(); e.stopPropagation();
+        clearErrors();
 
-      const row = table.row($(this).closest('tr')).data();
+        const row = table.row($(this).closest('tr')).data();
 
-      $('#modalTitle').text('Editar gestión');
-      $('#gestion_id').val(row.id);
-      $('#fecha_inicio').val(row.fecha_inicio);
-      $('#fecha_fin').val(row.fecha_fin || '');
-      $('#presupuesto_inicial').val(row.presupuesto_inicial ?? '');
-      $('#presupuesto_actual').val(row.presupuesto_actual ?? '');
-      $('#presupuesto_restante').val(row.presupuesto_restante ?? '');
+        $('#modalTitle').text('Editar gestión');
+        $('#gestion_id').val(row.id);
+        $('#fecha_inicio').val(row.fecha_inicio);
+        $('#fecha_fin').val(row.fecha_fin || '');
+        $('#presupuesto_inicial').val(row.presupuesto_inicial ?? '');
+        $('#presupuesto_actual').val(row.presupuesto_actual ?? '');
+        $('#presupuesto_restante').val(row.presupuesto_restante ?? '');
 
-      
+        // Setear select2 con la opción correcta
+        $('#proyecto_id').val(row.proyecto_id).trigger('change'); // Actualiza el valor del select2 y dispara el evento para actualizar la vista
 
-      $('#modalGestion').modal('show');
+        // Reinicia select2 para que no se quede bloqueado
+        $('#proyecto_id').select2({
+            theme: 'bootstrap4',
+            placeholder: 'Seleccione un proyecto',
+            allowClear: true
+        });
+
+        $('#modalGestion').modal('show');
     });
 
     // Guardar (crear/editar)

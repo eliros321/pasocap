@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\ProyectoController;
 use App\Http\Controllers\GestionProyectoController;
-
+use App\Http\Controllers\ContratoController;
+use App\Http\Controllers\EmpleadoController;
+use Illuminate\Support\Facades\Crypt;
 
 Route::get('/', function () {
     return view('welcome');
@@ -29,3 +31,25 @@ Route::get('gestion-proyectos/list',            [GestionProyectoController::clas
 Route::post('gestion-proyectos',                [GestionProyectoController::class, 'store'])->name('gestion.store');
 Route::put('gestion-proyectos/{gestion}',       [GestionProyectoController::class, 'update'])->name('gestion.update');
 Route::delete('gestion-proyectos/{gestion}',    [GestionProyectoController::class, 'destroy'])->name('gestion.destroy');
+
+///-------------CONTRATOS----------------///////////////////
+
+Route::get('/empleados/create', [EmpleadoController::class, 'create'])->name('empleados.create');
+Route::resource('/empleados', EmpleadoController::class);
+
+Route::get('contratos/create/{user}', [ContratoController::class, 'create'])
+    ->name('contratos.create');
+
+Route::resource('contratos', ContratoController::class)
+    ->except(['create']);   // <--- importante
+
+// Imprimible HTML
+Route::get('contratos/{contrato}/imprimir', [ContratoController::class, 'imprimir'])
+    ->name('contratos.imprimir');
+
+// PDF
+Route::get('contratos/{contrato}/pdf', [ContratoController::class, 'pdf'])
+    ->name('contratos.pdf');
+
+
+// rutas para ADMIN

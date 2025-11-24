@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
+
 class RegisterController extends Controller
 {
     /*
@@ -28,7 +29,7 @@ class RegisterController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/home';
+    protected $redirectTo = '/contratos/createcontrato';
 
     /**
      * Create a new controller instance.
@@ -56,7 +57,7 @@ class RegisterController extends Controller
             'firstname'           => ['nullable','string','max:255'],
             'lastname'            => ['nullable','string','max:255'],
             'ci'                  => ['required','string','max:50','unique:users,ci'],
-            'cua'                 => ['nullable','string','max:50'],
+            'direccion'                 => ['nullable','string','max:50'],
             'telefono'            => ['required','string','max:50'],
 
             
@@ -86,7 +87,7 @@ class RegisterController extends Controller
             'edad' => $data['edad'], 
             'genero' => $data['genero'], 
             'tipo' => $data['tipo'], 
-            'cua' => $data['cua'], 
+            'direccion' => $data['direccion'], 
             'telefono' => $data['telefono'], 
             'email' => $data['email'], 
             'password' => Hash::make($data['password']),

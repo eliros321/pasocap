@@ -49,3 +49,19 @@ select:-webkit-autofill {
   box-shadow: 0 0 0 1000px #2b2f3a inset !important;
   transition: background-color 9999s ease-out 0s !important; /* hack para evitar parpadeo */
 }
+
+
+  .form-control {
+    color: #000 !important;
+  }
+
+  /* Cambiar color del placeholder también */
+  .form-control::placeholder {
+    color: #555 !important;
+  }
+
+  /* Si usas campos readonly o disabled */
+  .form-control[readonly],
+  .form-control[disabled] {
+    color: #000 !important;
+  }

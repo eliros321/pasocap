@@ -383,12 +383,12 @@ return [
                     'url' => '/gestion-proyectos',
                 ],
                 [
-                    'text' => 'Empleado',
-                    'url' => '#',
+                    'text' => 'Contratos',
+                    'url' => '/contratos',
                 ],
                 [
-                    'text' => 'Planillas',
-                    'url' => '#',
+                    'text' => 'Planilla de Sueldos',
+                    'url' => '/planillas',
                 ],
                 [
                     'text' => 'level_one',
@@ -498,12 +498,12 @@ return [
             'files'  => [
                 [
                     'type'     => 'js',
-                    'asset'    => false,
+                    'asset'    => true,
                     'location' => 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js',
                 ],
                 [
                     'type'     => 'css',
-                    'asset'    => false,
+                    'asset'    => true,
                     'location' => 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css',
                 ],
             ],
@@ -514,7 +514,7 @@ return [
             'files'  => [
                 [
                     'type'     => 'css',
-                    'asset'    => false,
+                    'asset'    => true,
                     'location' => 'https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css',
                 ],
             ],

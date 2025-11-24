@@ -25,15 +25,23 @@ class User extends Authenticatable
         'password', 
         'tipo', 
         'telefono', 
-        'cua', 
+        'direccion', 
         'fecha_nacimiento', 
         'edad', 
+        'tipo_doc',
         'ci', 
         'exp', 
         'genero', 
         'telefono', 
         'nacionalidad', 
-        'descrip_nac'
+        'descrip_nac',
+        'jubilado',
+        'aporta_afp',
+        'afp_aporte',
+        'nua_cua',
+        'discapacidad',
+        'desc_discapacidad',
+        'tutor_discapcidad'
     ];
 
     /**
@@ -57,5 +65,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function contratos()
+    {
+        return $this->hasMany(\App\Models\Contrato::class, 'user_id');
     }
 }
