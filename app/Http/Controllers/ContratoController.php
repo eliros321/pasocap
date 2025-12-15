@@ -10,6 +10,7 @@ use App\Models\EmpleadoProyecto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 
 class ContratoController extends Controller
 {
@@ -19,13 +20,8 @@ class ContratoController extends Controller
   
     public function index()
     {
-        //$contratos = Contrato::with('user', 'gproyecto')->latest()->paginate(15);
-
-        //return view('personal.contratos.index', compact('contratos'));
-
         $empleados = User::with('contratos.gproyecto.proyecto')->get();
 
-        // Proyectos disponibles para asignar en el modal
         $proyectos = GestionProyecto::with('proyecto')
             ->orderBy('id', 'asc')
             ->get();
@@ -36,7 +32,7 @@ class ContratoController extends Controller
     // user = id encriptado
     public function create(string $user)
     {
-        $userId = Crypt::decryptString($user);
+        $userId   = Crypt::decryptString($user);
         $empleado = User::findOrFail($userId);
 
         $proyectos = GestionProyecto::with('proyecto')->get();
@@ -46,39 +42,46 @@ class ContratoController extends Controller
 
     public function store(Request $request)
     {
-          $data = $request->validate([
-            'user_token'       => ['required'],
-            'gproyecto_id'     => ['required', 'exists:gestion_proyectos,id'],
-            'fecha_ingreso'    => ['required', 'date'],
-            'fecha_retiro'     => ['nullable', 'date', 'after_or_equal:fecha_ingreso'],
-            'motivo_retiro'    => ['nullable','in:0,1,2,3,4,5,6,7,8,9,10'],
-            'sucursal'         => ['required','in:1,2'],
-            'clasificacion_laboral' => ['required','in:1,2,3,4,5,6,7,8,9,10'],
-            'modalidad_contrato'    => ['required','in:1,2,3,4,5'],
-            'tipo_contrato'    => ['required','in:1,2'],
-            'dias_pagados'     => ['nullable','integer','min:0'],
-            'horas_pagados'    => ['required','in:4,8'],
-            'sueldo_basico'    => ['required','numeric','min:0'],
-            'bono'             => ['nullable','numeric','min:0'],
-            // lo demás que ya tenías (turno, estado, etc.)
+        // 1) VALIDAR
+        $data = $request->validate([
+            'user_token'           => ['required'],
+            'gproyecto_id'         => ['required', 'exists:gestion_proyectos,id'],
+            'fecha_ingreso'        => ['required', 'date'],
+            'fecha_retiro'         => ['nullable', 'date', 'after_or_equal:fecha_ingreso'],
+            'motivo_retiro'        => ['nullable','in:0,1,2,3,4,5,6,7,8,9,10'],
+            'sucursal'             => ['required','in:1,2'],
+            'clasificacion_laboral'=> ['required','in:1,2,3,4,5,6,7,8,9,10'],
+            'modalidad_contrato'   => ['required','in:1,2,3,4,5'],
+            'tipo_contrato'        => ['required','in:1,2'],
+            'dias_pagados'         => ['nullable','integer','min:0'],
+            'horas_pagados'        => ['required','in:4,8'],
+            'sueldo_basico'        => ['required','numeric','min:0'],
+            'bono'                 => ['nullable','numeric','min:0'],
+            'turno'                => ['required','in:continuo,oficina'],
+            'estado'               => ['required','in:activo,finalizado'],
         ]);
 
+        // 2) OBTENER ID DE USUARIO
         $userId = Crypt::decryptString($data['user_token']);
+        $user   = User::findOrFail($userId);
 
-        // Cálculo de haber_básico
+        // 3) CALCULAR AÑOS DE ANTIGÜEDAD (desde fecha_ingreso hasta hoy)
+        $anios = Carbon::parse($data['fecha_ingreso'])->diffInYears(Carbon::now());
+
+        // 4) CÁLCULO DE BONO DE ANTIGÜEDAD
         $sueldo = (float) $data['sueldo_basico'];
-        $bono   = isset($data['bono']) ? (float) $data['bono'] : 0;
-        $data['haber_basico'] = $sueldo + $bono;
+        $bono   = isset($data['bono']) ? (float) $data['bono'] : 0.0;
 
-        // Cálculo de bono_antiguedad con tu método helper
-        $user = User::findOrFail($userId);
-        $anios = $user->aniosAntiguedad(); // o tu lógica para años
         $data['bono_antiguedad'] = $this->calcularBonoAntiguedad($anios, $sueldo);
 
-        // Asignar user_id al contrato
+        // 5) HABER BÁSICO = sueldo + bono + bono_antigüedad
+        $data['haber_basico'] = $sueldo + $bono + $data['bono_antiguedad'];
+
+        // 6) ASIGNAR USER_ID Y LIMPIAR TOKEN
         $data['user_id'] = $userId;
         unset($data['user_token']);
 
+        // 7) GUARDAR CONTRATO
         Contrato::create($data);
 
         return redirect()
@@ -92,7 +95,6 @@ class ContratoController extends Controller
         return view('personal.contrato.show', compact('contrato'));
     }
 
-    /////////////////IMPRIMIR CONTRATO//////////////////
     public function pdf(Contrato $contrato)
     {
         $contrato->load('user', 'gproyecto.proyecto');
@@ -104,10 +106,7 @@ class ContratoController extends Controller
         $nombreArchivo = 'Contrato_'.$contrato->id.'.pdf';
 
         return $pdf->download($nombreArchivo);
-        // Si prefieres verlo en el navegador:
-        // return $pdf->stream($nombreArchivo);
     }
-
 
     public function edit(string $id)
     {
@@ -128,7 +127,7 @@ class ContratoController extends Controller
         $data = $request->validate([
             'gproyecto_id'         => ['required','exists:gestion_proyectos,id'],
             'fecha_ingreso'        => ['required','date'],
-            'fecha_retiro'         => ['nullable','date'],
+            'fecha_retiro'         => ['nullable','date','after_or_equal:fecha_ingreso'],
             'motivo_retiro'        => ['required','in: ,1,2,3,4,5,6,7,8,9,10'],
             'sucursal'             => ['required','in:1,2'],
             'clasificacion_laboral'=> ['required','in:1,2,3,4,5,6,7,8,9,10'],
@@ -142,6 +141,14 @@ class ContratoController extends Controller
             'turno'                => ['required','in:continuo,oficina'],
             'estado'               => ['required','in:activo,finalizado'],
         ]);
+
+        // recalcular haber_basico y bono_antiguedad si cambió sueldo o fechas
+        $sueldo = (float) $data['sueldo_basico'];
+        $bono   = isset($data['bono']) ? (float) $data['bono'] : 0.0;
+        $anios  = Carbon::parse($data['fecha_ingreso'])->diffInYears(Carbon::now());
+
+        $data['bono_antiguedad'] = $this->calcularBonoAntiguedad($anios, $sueldo);
+        $data['haber_basico']    = $sueldo + $bono + $data['bono_antiguedad'];
 
         $contrato->update($data);
 
@@ -157,5 +164,31 @@ class ContratoController extends Controller
         return redirect()
             ->route('contratos.index')
             ->with('ok', 'Contrato eliminado.');
+    }
+
+    /**
+     * Calcula el bono de antigüedad según los años trabajados y el sueldo básico.
+     */
+    private function calcularBonoAntiguedad(int $anios, float $sueldo): float
+    {
+        if ($anios < 2) {
+            return 0.0;
+        } elseif ($anios <= 4) {
+            $porcentaje = 0.05;
+        } elseif ($anios <= 7) {
+            $porcentaje = 0.11;
+        } elseif ($anios <= 10) {
+            $porcentaje = 0.18;
+        } elseif ($anios <= 14) {
+            $porcentaje = 0.26;
+        } elseif ($anios <= 19) {
+            $porcentaje = 0.34;
+        } elseif ($anios <= 24) {
+            $porcentaje = 0.42;
+        } else { // 25 en adelante
+            $porcentaje = 0.50;
+        }
+
+        return round($sueldo * $porcentaje, 2);
     }
 }

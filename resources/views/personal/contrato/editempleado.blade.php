@@ -30,12 +30,21 @@
             </h3>
 
             {{-- BOTÓN: ABRIR MODAL DE NUEVO CONTRATO --}}
-            <button type="button"
-                    class="btn btn-primary btn-sm"
-                    data-toggle="modal"
-                    data-target="#modalNuevoContrato">
-                <i class="fas fa-file-signature mr-1"></i> Añadir contrato
-            </button>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <!-- BOTÓN VOLVER -->
+                <a href="{{ route('contratos.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left mr-1"></i> Volver
+                </a>
+
+                <!-- BOTÓN AÑADIR CONTRATO (abre modal) -->
+                <button type="button"
+                        class="btn btn-primary btn-sm"
+                        data-toggle="modal"
+                        data-target="#modalNuevoContrato">
+                    <i class="fas fa-file-signature mr-1"></i> Añadir contrato
+                </button>
+
+            </div>
         </div>
 
         
@@ -85,10 +94,10 @@
                 @error('email')<span class="invalid-feedback"><strong>{{ $message }}</strong></span>@enderror
               </div>
 
-              <label for="tipo" class="col-md-2 col-form-label text-md-end">Rol / Tipo</label>
-              <div class="col-md-2">
+              <label for="tipo" class="col-md-1 col-form-label text-md-end">Rol / Tipo</label>
+              <div class="col-md-3">
                 <select id="tipo" name="tipo" class="form-control @error('tipo') is-invalid @enderror">
-                  @foreach (['tecnico'=>'Técnico','coordinador'=>'Coordinador','gestion'=>'Gestión','contabilidad'=>'Contabilidad','admin'=>'Admin','superadmin'=>'Superadmin'] as $val=>$text)
+                  @foreach (['tecnico'=>'Técnico','coordinador'=>'Coordinador','gestion'=>'Gestión','contabilidad'=>'Contabilidad','admin'=>'Administrador','superadmin'=>'Superadmin'] as $val=>$text)
                     <option value="{{ $val }}" {{ old('tipo',$empleado->tipo)==$val?'selected':'' }}>{{ $text }}</option>
                   @endforeach
                 </select>
@@ -106,8 +115,8 @@
                 @error('password')<span class="invalid-feedback"><strong>{{ $message }}</strong></span>@enderror
               </div>
 
-              <label for="password-confirm" class="col-md-3 col-form-label text-md-end">Confirmar</label>
-              <div class="col-md-2">
+              <label for="password-confirm" class="col-md-1 col-form-label text-md-end">Confirmar</label>
+              <div class="col-md-4">
                 <input id="password-confirm" type="password"
                       class="form-control"
                       name="password_confirmation">
@@ -456,14 +465,17 @@
             <div class="form-group row">
               <label class="col-md-3 col-form-label text-md-right">Proyecto</label>
               <div class="col-md-9">
-                <select name="gproyecto_id"
-                        class="form-control @error('gproyecto_id') is-invalid @enderror">
-                  <option value="">-- Seleccione --</option>
-                  @foreach($proyectos as $id => $nombre)
-                    <option value="{{ $id }}" {{ old('gproyecto_id') == $id ? 'selected' : '' }}>
-                      {{ $nombre }}
-                    </option>
-                  @endforeach
+                <select id="selectProyecto" name="gproyecto_id"
+                        class="form-control select2 @error('gproyecto_id') is-invalid @enderror">
+                    <option value="">-- Seleccione --</option>
+                    @foreach($proyectos as $id => $nombre)
+                        <option value="{{ $id }}"
+                                data-inicio="{{ $proyectosFechas[$id]['inicio'] }}"
+                                data-fin="{{ $proyectosFechas[$id]['fin'] }}"
+                                {{ old('gproyecto_id') == $id ? 'selected' : '' }}>
+                            {{ $nombre }}
+                        </option>
+                    @endforeach
                 </select>
                 @error('gproyecto_id')
                   <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
@@ -471,7 +483,7 @@
               </div>
             </div>
 
-            {{-- Fechas --}}
+            {{-- FECHAS --}}
             <div class="form-group row">
               <label class="col-md-3 col-form-label text-md-right">Fecha ingreso</label>
               <div class="col-md-3">
@@ -494,10 +506,249 @@
               </div>
             </div>
 
-            {{-- Aquí pones el resto de campos del contrato:
-                 sucursal, clasificacion_laboral, modalidad_contrato, tipo_contrato,
-                 dias_pagados, horas_pagados, sueldo_basico, bono, etc.
-               Reutiliza el mismo markup del create que ya tienes. --}}
+            {{-- MOTIVO RETIRO + SUCURSAL --}}
+            <div class="form-group row">
+              <label class="col-md-3 col-form-label text-md-right">Motivo retiro</label>
+              <div class="col-md-4">
+                <select id="motivo_retiro" name="motivo_retiro"
+                        class="form-control select2 @error('motivo_retiro') is-invalid @enderror">
+                  <option value="0" {{ old('motivo_retiro','0') == '0' ? 'selected' : '' }}>
+                    0 - Ninguno / No aplica
+                  </option>
+                  <option value="1" {{ old('motivo_retiro')=='1' ? 'selected' : '' }}>
+                    1 - Retiro voluntario del trabajador
+                  </option>
+                  <option value="2" {{ old('motivo_retiro')=='2' ? 'selected' : '' }}>
+                    2 - Vencimiento de contrato
+                  </option>
+                  <option value="3" {{ old('motivo_retiro')=='3' ? 'selected' : '' }}>
+                    3 - Conclusión de obra
+                  </option>
+                  <option value="4" {{ old('motivo_retiro')=='4' ? 'selected' : '' }}>
+                    4 - Perjuicio material intencional en instrumentos de trabajo
+                  </option>
+                  <option value="5" {{ old('motivo_retiro')=='5' ? 'selected' : '' }}>
+                    5 - Revelación de secretos industriales
+                  </option>
+                  <option value="6" {{ old('motivo_retiro')=='6' ? 'selected' : '' }}>
+                    6 - Omisiones/imprudencias que afecten seguridad o higiene
+                  </option>
+                  <option value="7" {{ old('motivo_retiro')=='7' ? 'selected' : '' }}>
+                    7 - Inasistencia injustificada &gt; 6 días continuos
+                  </option>
+                  <option value="8" {{ old('motivo_retiro')=='8' ? 'selected' : '' }}>
+                    8 - Incumplimiento total o parcial del convenio
+                  </option>
+                  <option value="9" {{ old('motivo_retiro')=='9' ? 'selected' : '' }}>
+                    9 - Robo o hurto por el trabajador
+                  </option>
+                  <option value="10" {{ old('motivo_retiro')=='10' ? 'selected' : '' }}>
+                    10 - Retiro forzoso
+                  </option>
+                </select>
+                @error('motivo_retiro')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+
+              <label class="col-md-2 col-form-label text-md-right">Sucursal</label>
+              <div class="col-md-3">
+                <select name="sucursal"
+                        class="form-control @error('sucursal') is-invalid @enderror">
+                  <option value="1" {{ old('sucursal','1')=='1' ? 'selected':'' }}>
+                    Sucursal 1
+                  </option>
+                  <option value="2" {{ old('sucursal')=='2' ? 'selected':'' }}>
+                    Sucursal 2
+                  </option>
+                </select>
+                @error('sucursal')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+            </div>
+
+            {{-- CLASIFICACIÓN LABORAL + CARGO --}}
+            <div class="form-group row">
+              <label class="col-md-3 col-form-label text-md-right">Clasificación laboral</label>
+              <div class="col-md-4">
+                <select id="clasificacion_laboral" name="clasificacion_laboral"
+                        class="form-control select2 @error('clasificacion_laboral') is-invalid @enderror">
+
+                  <option value="1" {{ old('clasificacion_laboral','3')=='1' ? 'selected':'' }}>
+                    1 - Ocupaciones de dirección en la administración pública y empresas
+                  </option>
+                  <option value="2" {{ old('clasificacion_laboral','3')=='2' ? 'selected':'' }}>
+                    2 - Ocupaciones de profesionales científicos e intelectuales
+                  </option>
+                  <option value="3" {{ old('clasificacion_laboral','3')=='3' ? 'selected':'' }}>
+                    3 - Ocupaciones de técnicos y profesionales de apoyo
+                  </option>
+                  <option value="4" {{ old('clasificacion_laboral','3')=='4' ? 'selected':'' }}>
+                    4 - Empleados de oficina
+                  </option>
+                  <option value="5" {{ old('clasificacion_laboral','3')=='5' ? 'selected':'' }}>
+                    5 - Trabajadores de los servicios y vendedores del comercio
+                  </option>
+                  <option value="6" {{ old('clasificacion_laboral','3')=='6' ? 'selected':'' }}>
+                    6 - Productores y trabajadores en agricultura, pecuaria, agropecuaria y pesca
+                  </option>
+                  <option value="7" {{ old('clasificacion_laboral','3')=='7' ? 'selected':'' }}>
+                    7 - Trabajadores industria extractiva, construcción, manufactura y oficios
+                  </option>
+                  <option value="8" {{ old('clasificacion_laboral','3')=='8' ? 'selected':'' }}>
+                    8 - Operadores de instalaciones y maquinarias
+                  </option>
+                  <option value="9" {{ old('clasificacion_laboral','3')=='9' ? 'selected':'' }}>
+                    9 - Trabajadores no calificados
+                  </option>
+                  <option value="10" {{ old('clasificacion_laboral','3')=='10' ? 'selected':'' }}>
+                    10 - Fuerzas armadas
+                  </option>
+                </select>
+                @error('clasificacion_laboral')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+
+              <label class="col-md-2 col-form-label text-md-right">Cargo</label>
+              <div class="col-md-3">
+                <input type="text" name="cargo"
+                       class="form-control @error('cargo') is-invalid @enderror"
+                       value="{{ old('cargo') }}" placeholder="Cargo / Puesto">
+                @error('cargo')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+            </div>
+
+            {{-- MODALIDAD + TIPO CONTRATO --}}
+            <div class="form-group row">
+              <label class="col-md-3 col-form-label text-md-right">Modalidad de contrato</label>
+              <div class="col-md-4">
+                <select name="modalidad_contrato"
+                        class="form-control @error('modalidad_contrato') is-invalid @enderror">
+                  <option value="1" {{ old('modalidad_contrato','4')=='1' ? 'selected' : '' }}>
+                    1 - Tiempo indefinido
+                  </option>
+                  <option value="2" {{ old('modalidad_contrato','4')=='2' ? 'selected' : '' }}>
+                    2 - A plazo fijo
+                  </option>
+                  <option value="3" {{ old('modalidad_contrato','4')=='3' ? 'selected' : '' }}>
+                    3 - Por temporada
+                  </option>
+                  <option value="4" {{ old('modalidad_contrato','4')=='4' ? 'selected' : '' }}>
+                    4 - Por realización de obra o servicio
+                  </option>
+                  <option value="5" {{ old('modalidad_contrato','4')=='5' ? 'selected' : '' }}>
+                    5 - Condicional o eventual
+                  </option>
+                </select>
+                @error('modalidad_contrato')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+
+              <label class="col-md-2 col-form-label text-md-right">Tipo contrato</label>
+              <div class="col-md-3">
+                <select name="tipo_contrato"
+                        class="form-control @error('tipo_contrato') is-invalid @enderror">
+                  <option value="1" {{ old('tipo_contrato','1')=='1' ? 'selected':'' }}>
+                    Indefinido
+                  </option>
+                  <option value="2" {{ old('tipo_contrato')=='2' ? 'selected':'' }}>
+                    Plazo fijo
+                  </option>
+                </select>
+                @error('tipo_contrato')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+            </div>
+
+            {{-- DÍAS / HORAS PAGADAS --}}
+            <div class="form-group row">
+              <label class="col-md-3 col-form-label text-md-right">Días pagados</label>
+              <div class="col-md-3">
+                <input type="number" name="dias_pagados"
+                       class="form-control @error('dias_pagados') is-invalid @enderror"
+                        min="0" value="30" placeholder="Ej. 30">
+                @error('dias_pagados')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+
+              <label class="col-md-3 col-form-label text-md-right">Horas pagadas</label>
+              <div class="col-md-3">
+                <select name="horas_pagados"
+                        class="form-control @error('horas_pagados') is-invalid @enderror">
+                  <option value="4" {{ old('horas_pagados','8')=='4' ? 'selected':'' }}>4 horas</option>
+                  <option value="8" {{ old('horas_pagados','8')=='8' ? 'selected':'' }}>8 horas</option>
+                </select>
+                @error('horas_pagados')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+            </div>
+
+            {{-- SUELDO BÁSICO + BONO --}}
+            <div class="form-group row">
+              <label class="col-md-3 col-form-label text-md-right">Sueldo básico (Bs)</label>
+              <div class="col-md-3">
+                <input type="number" step="0.01" name="sueldo_basico"
+                       class="form-control @error('sueldo_basico') is-invalid @enderror"
+                       value="{{ old('sueldo_basico') }}" placeholder="0.00">
+                @error('sueldo_basico')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+
+              <label class="col-md-3 col-form-label text-md-right">Bono(s) (Bs)</label>
+              <div class="col-md-3">
+                <input type="number" step="0.01" name="bono"
+                       class="form-control @error('bono') is-invalid @enderror"
+                       value="{{ old('bono') }}" placeholder="0.00">
+                @error('bono')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+            </div>
+
+            {{-- TURNO + ESTADO --}}
+            <div class="form-group row">
+              <label class="col-md-3 col-form-label text-md-right">Turno</label>
+              <div class="col-md-3">
+                <select name="turno"
+                        class="form-control @error('turno') is-invalid @enderror">
+                  <option value="continuo" {{ old('turno','continuo')=='continuo' ? 'selected':'' }}>
+                    Continuo
+                  </option>
+                  <option value="oficina" {{ old('turno')=='oficina' ? 'selected':'' }}>
+                    Oficina
+                  </option>
+                </select>
+                @error('turno')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+
+              <label class="col-md-3 col-form-label text-md-right">Estado</label>
+              <div class="col-md-3">
+                <select name="estado"
+                        class="form-control @error('estado') is-invalid @enderror">
+                  <option value="activo" {{ old('estado','activo')=='activo' ? 'selected':'' }}>
+                    Activo
+                  </option>
+                  <option value="finalizado" {{ old('estado')=='finalizado' ? 'selected':'' }}>
+                    Finalizado
+                  </option>
+                </select>
+                @error('estado')
+                  <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
+                @enderror
+              </div>
+            </div>
+
           </div>
         </div>
 
@@ -617,15 +868,56 @@
         toggleTipoDoc();
     });
 
-    
-</script>
-
-<script>
-  $(function () {
+ $(document).ready(function() {
     $('.select2').select2({
-      theme: 'bootstrap4',
-      width: 'resolve'
+        width: '100%',
+        dropdownParent: $('#modalNuevoContrato') // ← IMPORTANTE
     });
-  });
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const selectProy = document.getElementById('selectProyecto');
+    const form = document.querySelector('#modalNuevoContrato form');
+
+    form.addEventListener('submit', function (e) {
+
+        const option = selectProy.options[selectProy.selectedIndex];
+
+        // Si no seleccionó proyecto no validamos
+        if (!option || !option.dataset.inicio) return;
+
+        const inicioProy = new Date(option.dataset.inicio);
+        const finProy    = new Date(option.dataset.fin);
+
+        const ing = new Date(document.querySelector('[name="fecha_ingreso"]').value);
+        const ret = new Date(document.querySelector('[name="fecha_retiro"]').value);
+
+        // VALIDACIONES
+        if (ing < inicioProy || ing > finProy) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'error',
+                title: 'Fecha de ingreso fuera del rango',
+                text: `La fecha de ingreso debe estar entre 
+                       ${option.dataset.inicio} y ${option.dataset.fin}`,
+            });
+            return;
+        }
+
+        if (ret < inicioProy || ret > finProy) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'error',
+                title: 'Fecha de retiro fuera del rango',
+                text: `La fecha de retiro debe estar entre 
+                       ${option.dataset.inicio} y ${option.dataset.fin}`,
+            });
+            return;
+        }
+    });
+
+});
 </script>
 @endpush

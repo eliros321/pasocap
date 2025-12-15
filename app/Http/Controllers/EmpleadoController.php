@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\Rule;
 use App\Models\GestionProyecto;
-
 class EmpleadoController extends Controller
 {
     /**
@@ -39,8 +38,8 @@ class EmpleadoController extends Controller
         // 1) Validar
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'firstname' => 'required|string|max:255',
-            'lastname' => 'required|string|max:255',
+            'firstname' => 'nullable|string|max:255',
+            'lastname' => 'nullable|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6|confirmed',
             'tipo' => 'required|in:tecnico,coordinador,gestion,contabilidad,admin,superadmin',
@@ -104,7 +103,8 @@ class EmpleadoController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-     public function edit($id)
+
+    public function edit($id)
     {
         $empleado = User::with([
             'contratos.gproyecto.proyecto', // para listar contratos del empleado
@@ -112,14 +112,36 @@ class EmpleadoController extends Controller
 
         // Lista de proyectos gestionados para el select del contrato
         $proyectos = GestionProyecto::with('proyecto')
-            ->get()
-            ->mapWithKeys(function ($gp) {
-                return [
-                    $gp->id => $gp->proyecto->nombre.' ('.$gp->proyecto->codigo.')',
-                ];
-            });
+        ->get()
+        ->mapWithKeys(function ($gp) {
 
-        return view('personal.contrato.editempleado', compact('empleado', 'proyectos'));
+            // Convertir fechas al formato 10 Ene 2025
+            $inicio = $gp->fecha_inicio
+                ? \Carbon\Carbon::parse($gp->fecha_inicio)->translatedFormat('d M Y')
+                : 'Sin fecha';
+
+            $fin = $gp->fecha_fin
+                ? \Carbon\Carbon::parse($gp->fecha_fin)->translatedFormat('d M Y')
+                : 'Sin fecha';
+
+            return [
+                $gp->id => $gp->proyecto->nombre .
+                        " — Inicio: $inicio — Fin: $fin"
+            ];
+        });
+
+        $proyectosFechas = [];
+
+        foreach ($proyectos as $id => $nombre) {
+            $p = GestionProyecto::find($id);
+            $proyectosFechas[$id] = [
+                'inicio' => $p->fecha_inicio,
+                'fin' => $p->fecha_fin
+            ];
+        }
+
+
+        return view('personal.contrato.editempleado', compact('empleado', 'proyectos','proyectosFechas'));
     }
 
     public function update(Request $request, User $empleado)

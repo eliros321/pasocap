@@ -1,5 +1,11 @@
 @extends('adminlte::page')
 
+{{-- Desactivar DataTables y Select2 antiguos de AdminLTE --}}
+@section('plugins.Datatables', false)
+@section('plugins.DatatablesPlugins', false)
+@section('plugins.Select2', false)
+@section('plugins.Select2Bootstrap4', false)
+
 @section('title', 'PASOCAP')
 
 @section('content_header')
@@ -11,14 +17,11 @@
 @stop
 
 @section('css')
-    {{-- Add here extra stylesheets --}}
-    <link rel="stylesheet" href="/css/admin_custom.css"> 
-    <link rel="stylesheet" href="{{ asset('datatables/css/jquery.dataTables.min.css') }}">
+    {{-- Estilos personalizados, NO cargar DataTables antiguos --}}
+    <link rel="stylesheet" href="/css/admin_custom.css">
 @stop
 
 @section('js')
     <script> console.log("Hi, I'm using the Laravel-AdminLTE package!"); </script>
-
-    <script src="{{ asset('datatables/js/dataTables.min.js') }}"></script>
-    <script src="{{ asset('datatables/js/dataTables.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @stop

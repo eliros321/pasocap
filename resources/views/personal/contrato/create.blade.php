@@ -31,7 +31,7 @@
                     <div class="col-md-4 mb-2 mb-md-0">
                       <input id="firstname" type="text"
                             class="form-control @error('firstname') is-invalid @enderror"
-                            name="firstname" value="{{ old('firstname') }}" required autocomplete="firstname" placeholder="Apellido paterno">
+                            name="firstname" value="{{ old('firstname') }}"  autocomplete="firstname" placeholder="Apellido paterno">
                       @error('firstname')
                         <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
                       @enderror
@@ -40,7 +40,7 @@
                     <div class="col-md-4">
                       <input id="lastname" type="text"
                             class="form-control @error('lastname') is-invalid @enderror"
-                            name="lastname" value="{{ old('lastname') }}" required autocomplete="lastname" placeholder="Apellido materno">
+                            name="lastname" value="{{ old('lastname') }}"  autocomplete="lastname" placeholder="Apellido materno">
                       @error('lastname')
                         <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
                       @enderror

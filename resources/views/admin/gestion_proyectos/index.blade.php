@@ -1,23 +1,20 @@
 @extends('layouts.app')
-@section('plugins.Select2', true)
-@section('plugins.Select2Bootstrap4', true)
 
-@section('content_header')
-  <h1>Gestión de Proyectos</h1>
-@stop
+
 
 @section('content')
 <div class="container-fluid px-0">
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h3 class="mb-0">Gestión de Proyectos</h3>
-      <button id="btnNuevoGestion" class="btn btn-primary" data-toggle="modal" data-target="#modalGestion">
-        <i class="fa fa-plus"></i> Nuevo
-      </button>
+      
+        <button id="btnNuevoGestion" class="btn btn-primary" data-toggle="modal" data-target="#modalGestion">
+            <i class="fa fa-plus"></i> Nuevo
+        </button>
     </div>
 
     <div class="card-body">
-      <table id="tablaGestion" class="table table-striped table-bordered w-100">
+      <table id="tablaGestion" class="table table-striped table-hover table-bordered w-100">
         <thead>
           <tr>
             <th>#</th>
@@ -37,69 +34,71 @@
 </div>
 
 {{-- Modal crear/editar gestión --}}
-<div class="modal fade" id="modalGestion" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog" role="document">
+<div class="modal fade" id="modalGestion" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
     <form id="formGestion">
       @csrf
       <input type="hidden" id="gestion_id">
+
       <div class="modal-content">
+
         <div class="modal-header">
-          <h5 class="modal-title" id="modalTitle">Nueva gestión</h5>
-          <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            <h5 class="modal-title" id="modalTitle">Nueva gestión</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span>&times;</span>
+            </button>
         </div>
 
         <div class="modal-body">
-            <div class="form-group">
-                <label>Proyecto *</label>
-                <select class="form-control select2" name="proyecto_id" id="proyecto_id">
-                    @foreach($data as $row)
-                        <option value="{{ $row->id }}">
-                            {{ strtoupper($row->nombre) }}
-                        </option>
-                    @endforeach
-                </select>
-                <small class="text-danger d-none" id="err_proyecto"></small>
-            
-           
-            <small class="text-danger d-none" id="err_proyecto_id"></small>
+
+          <div class="form-group mb-3">
+              <label>Proyecto *</label>
+              <select class="form-control select2" name="proyecto_id" id="proyecto_id">
+                  @foreach($data as $row)
+                      <option value="{{ $row->id }}">{{ strtoupper($row->nombre) }}</option>
+                  @endforeach
+              </select>
+              <small class="text-danger d-none" id="err_proyecto_id"></small>
           </div>
 
-          <div class="form-row">
-            <div class="form-group col-md-6">
-              <label>Fecha inicio *</label>
-              <input type="date" name="fecha_inicio" id="fecha_inicio" class="form-control" required>
-              <small class="text-danger d-none" id="err_fecha_inicio"></small>
-            </div>
-            <div class="form-group col-md-6">
-              <label>Fecha fin</label>
-              <input type="date" name="fecha_fin" id="fecha_fin" class="form-control">
-              <small class="text-danger d-none" id="err_fecha_fin"></small>
-            </div>
+          <div class="row">
+              <div class="col-md-6 mb-3">
+                  <label>Fecha inicio *</label>
+                  <input type="date" class="form-control" id="fecha_inicio">
+                  <small class="text-danger d-none" id="err_fecha_inicio"></small>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                  <label>Fecha fin</label>
+                  <input type="date" class="form-control" id="fecha_fin">
+                  <small class="text-danger d-none" id="err_fecha_fin"></small>
+              </div>
           </div>
 
-          <div class="form-row">
-            <div class="form-group col-md-4">
-              <label>Presupuesto inicial</label>
-              <input type="number" step="0.01" min="0" name="presupuesto_inicial" id="presupuesto_inicial" class="form-control">
-              <small class="text-danger d-none" id="err_presupuesto_inicial"></small>
-            </div>
-            <div class="form-group col-md-4">
-              <label>Presupuesto actual</label>
-              <input type="number" step="0.01" min="0" name="presupuesto_actual" id="presupuesto_actual" class="form-control">
-              <small class="text-danger d-none" id="err_presupuesto_actual"></small>
-            </div>
-            <div class="form-group col-md-4">
-              <label>Presupuesto restante</label>
-              <input type="number" step="0.01" min="0" name="presupuesto_restante" id="presupuesto_restante" class="form-control">
-              <small class="text-danger d-none" id="err_presupuesto_restante"></small>
-            </div>
+          <div class="row">
+              <div class="col-md-4 mb-3">
+                  <label>Presupuesto inicial</label>
+                  <input type="number" class="form-control" id="presupuesto_inicial">
+              </div>
+
+              <div class="col-md-4 mb-3">
+                  <label>Presupuesto actual</label>
+                  <input type="number" class="form-control" id="presupuesto_actual">
+              </div>
+
+              <div class="col-md-4 mb-3">
+                  <label>Presupuesto restante</label>
+                  <input type="number" class="form-control" id="presupuesto_restante">
+              </div>
           </div>
+
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
           <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar</button>
         </div>
+
       </div>
     </form>
   </div>
@@ -107,164 +106,215 @@
 @endsection
 
 @push('css')
- 
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css">
+
+<!-- Select2 Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet"/>
 @endpush
 
 @push('js')
 
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<!-- Select2 JS -->
+
+<!-- Select2 -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- DataTables -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- DataTables Responsive -->
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+
+<!-- Buttons -->
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+
+<!-- Botón Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+
+<!-- Botón PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 
   <script>
 
-    $(document).ready(function() {
-        // Inicializa select2 solo cuando el modal se muestra
-        $('#modalGestion').on('shown.bs.modal', function() {
-            $('#proyecto_id').select2({
-                theme: 'bootstrap4',
-                placeholder: 'Seleccione un proyecto',
-                allowClear: true
-            });
-        });
+    $(document).ready(function () {
+
+    // ------------------------------
+    // Select2 optimizado dentro del modal
+    // ------------------------------
+   
+
+    $('#proyecto_id').select2({
+        theme: "bootstrap-5",
+        allowClear: true,
+        dropdownParent: $('#modalGestion')
     });
 
+    // ------------------------------
+    // Funciones helpers
+    // ------------------------------
+    function formatFecha(fecha) {
+        if (!fecha) return "";
+        let f = new Date(fecha);
+        return f.toLocaleDateString("es-BO");
+    }
 
+    function formatMoneda(valor) {
+        if (!valor) return "0.00";
+        return Number(valor).toLocaleString("es-BO", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
 
-  $(function () {
-    // CSRF
-    $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') } });
+    function clearErrors() {
+        $('.text-danger').addClass('d-none').text('');
+    }
 
-    // DataTable
+    // ------------------------------
+    // Inicializar DataTable
+    // ------------------------------
     const table = $('#tablaGestion').DataTable({
-      ajax: '{{ route('gestion.list') }}',
+      ajax: '{{ route("gestion.list") }}',
       processing: true,
       responsive: true,
       ordering: false,
-      columns: [
-        { data: null, render: (d,t,r,m) => m.row + 1 },
-        { data: 'proyecto.nombre', defaultContent: '' },
-        { data: 'fecha_inicio' },
-        { data: 'fecha_fin', defaultContent: '' },
-        { data: 'presupuesto_inicial', defaultContent: '' },
-        { data: 'presupuesto_actual', defaultContent: '' },
-        { data: 'presupuesto_restante', defaultContent: '' },
-        {
-          data: null, orderable:false,
-          render: row => `
-            <button type="button" class="btn btn-sm btn-warning btn-edit"><i class="fa fa-edit"></i></button>
-            <button type="button" class="btn btn-sm btn-danger btn-del"><i class="fa fa-trash"></i></button>
-          `
-        }
+
+      dom:
+          '<"row mb-3"' +
+              '<"col-sm-12 col-md-4"l>' +
+              '<"col-sm-12 col-md-4"f>' +
+              '<"col-sm-12 col-md-4 text-end"B>' +
+          '>' +
+          '<"row"' +
+              '<"col-sm-12"tr>' +
+          '>' +
+          '<"row mt-3"' +
+              '<"col-sm-12 col-md-5"i>' +
+              '<"col-sm-12 col-md-7"p>' +
+          '>',    
+
+      lengthMenu: [
+          [10, 25, 50, 100, -1],
+          [10, 25, 50, 100, "Todos"]
       ],
-      language: { url: '{{ asset('js/i18n/es-ES.json') }}' } // usa el archivo local de idioma
-    });
+      pageLength: 10,
 
-    // Select2 - AJAX
-    
-    // Helper
-    function clearErrors() {
-      $('#err_proyecto_id,#err_fecha_inicio,#err_fecha_fin,#err_presupuesto_inicial,#err_presupuesto_actual,#err_presupuesto_restante')
-        .addClass('d-none').text('');
-    }
+      buttons: [
+          { extend: 'copy', className: 'btn btn-secondary btn-sm' },
+          { extend: 'excel', className: 'btn btn-success btn-sm' },
+          { extend: 'pdf', className: 'btn btn-danger btn-sm' },
+          { extend: 'print', className: 'btn btn-info btn-sm' }
+      ],
 
-    // Nuevo
-    $('#btnNuevoGestion').on('click', function () {
-      clearErrors();
-      $('#modalTitle').text('Nueva gestión');
-      $('#gestion_id').val('');
-      $('#formGestion')[0].reset();
-    });
+      language: { url: '{{ asset("js/i18n/es-ES.json") }}' },
 
-    $('#modalGestion').on('hidden.bs.modal', function() {
-        $('#proyecto_id').select2('destroy');
-    });
-
-    // Editar
-    $('#tablaGestion').on('click', '.btn-edit', function (e) {
-        e.preventDefault(); e.stopPropagation();
-        clearErrors();
-
-        const row = table.row($(this).closest('tr')).data();
-
-        $('#modalTitle').text('Editar gestión');
-        $('#gestion_id').val(row.id);
-        $('#fecha_inicio').val(row.fecha_inicio);
-        $('#fecha_fin').val(row.fecha_fin || '');
-        $('#presupuesto_inicial').val(row.presupuesto_inicial ?? '');
-        $('#presupuesto_actual').val(row.presupuesto_actual ?? '');
-        $('#presupuesto_restante').val(row.presupuesto_restante ?? '');
-
-        // Setear select2 con la opción correcta
-        $('#proyecto_id').val(row.proyecto_id).trigger('change'); // Actualiza el valor del select2 y dispara el evento para actualizar la vista
-
-        // Reinicia select2 para que no se quede bloqueado
-        $('#proyecto_id').select2({
-            theme: 'bootstrap4',
-            placeholder: 'Seleccione un proyecto',
-            allowClear: true
-        });
-
-        $('#modalGestion').modal('show');
-    });
-
-    // Guardar (crear/editar)
-    $('#formGestion').on('submit', function (e) {
-      e.preventDefault(); clearErrors();
-
-      const id   = $('#gestion_id').val();
-      const url  = id ? `{{ url('gestion-proyectos') }}/${id}` : `{{ route('gestion.store') }}`;
-      const type = id ? 'PUT' : 'POST';
-
-      const payload = {
-        proyecto_id: $('#proyecto_id').val(),
-        fecha_inicio: $('#fecha_inicio').val(),
-        fecha_fin: $('#fecha_fin').val(),
-        presupuesto_inicial: $('#presupuesto_inicial').val(),
-        presupuesto_actual: $('#presupuesto_actual').val(),
-        presupuesto_restante: $('#presupuesto_restante').val()
-      };
-
-      $('#btnGuardar').prop('disabled', true);
-
-      $.ajax({ url, method: type, data: payload })
-        .done(res => {
-          $('#modalGestion').modal('hide');
-          table.ajax.reload(null, false);
-          if (window.toastr) toastr.success(res.message || 'Guardado con éxito');
-        })
-        .fail(xhr => {
-          if (xhr.status === 422) {
-            const e = xhr.responseJSON.errors || {};
-            if (e.proyecto_id)          $('#err_proyecto_id').removeClass('d-none').text(e.proyecto_id[0]);
-            if (e.fecha_inicio)         $('#err_fecha_inicio').removeClass('d-none').text(e.fecha_inicio[0]);
-            if (e.fecha_fin)            $('#err_fecha_fin').removeClass('d-none').text(e.fecha_fin[0]);
-            if (e.presupuesto_inicial)  $('#err_presupuesto_inicial').removeClass('d-none').text(e.presupuesto_inicial[0]);
-            if (e.presupuesto_actual)   $('#err_presupuesto_actual').removeClass('d-none').text(e.presupuesto_actual[0]);
-            if (e.presupuesto_restante) $('#err_presupuesto_restante').removeClass('d-none').text(e.presupuesto_restante[0]);
-            if (window.toastr) toastr.error('Revisa los campos');
-          } else {
-            if (window.toastr) toastr.error('Ocurrió un error');
+      columns: [
+          { data: null, render: (d, t, r, m) => m.row + 1 },
+          { data: 'proyecto.nombre' },
+          { data: 'fecha_inicio', render: f => formatFecha(f) },
+          { data: 'fecha_fin', render: f => formatFecha(f) },
+          { data: 'presupuesto_inicial', render: v => formatMoneda(v) },
+          { data: 'presupuesto_actual', render: v => formatMoneda(v) },
+          { data: 'presupuesto_restante', render: v => formatMoneda(v) },
+          {
+              data: null,
+              orderable: false,
+              render: row => `
+                  <button class="btn btn-warning btn-sm btn-edit">
+                      <i class="fa fa-edit"></i>
+                  </button>
+                  <button class="btn btn-danger btn-sm btn-del">
+                      <i class="fa fa-trash"></i>
+                  </button>`
           }
-        })
-        .always(() => $('#btnGuardar').prop('disabled', false));
-    });
-
-    // Eliminar
-    $('#tablaGestion').on('click', '.btn-del', function (e) {
-      e.preventDefault(); e.stopPropagation();
-      const row = table.row($(this).closest('tr')).data();
-      if (!confirm('¿Eliminar esta gestión?')) return;
-
-      $.ajax({ url: `{{ url('gestion-proyectos') }}/${row.id}`, method: 'DELETE' })
-        .done(res => { table.ajax.reload(null, false); if (window.toastr) toastr.success(res.message); })
-        .fail(() => { if (window.toastr) toastr.error('No se pudo eliminar'); });
-    });
+      ]
   });
 
+    // ------------------------------
+    // EDITAR
+    // ------------------------------
+    $('#formGestion').on('submit', function (e) {
+    e.preventDefault();
 
+    let id = $('#gestion_id').val();
+    let url = id ? `/gestion-proyectos/${id}` : `/gestion-proyectos`;
+    let method = id ? "PUT" : "POST";
 
+    $.ajax({
+        url: url,
+        method: method,
+        data: {
+            _token: '{{ csrf_token() }}',
+            proyecto_id: $('#proyecto_id').val(),
+            fecha_inicio: $('#fecha_inicio').val(),
+            fecha_fin: $('#fecha_fin').val(),
+            presupuesto_inicial: $('#presupuesto_inicial').val(),
+            presupuesto_actual: $('#presupuesto_actual').val(),
+            presupuesto_restante: $('#presupuesto_restante').val(),
+        },
+        success: function (res) {
+            Swal.fire("Éxito", res.message, "success");
+            $('#modalGestion').modal('hide');
+            $('#formGestion')[0].reset();
+            $('#proyecto_id').val(null).trigger('change');
+            table.ajax.reload();
+        },
+        error: function (xhr) {
+            Swal.fire("Error", "No se pudo guardar la información", "error");
+        }
+    });
+});
+
+    // ------------------------------
+    // ELIMINAR - SweetAlert2 profesional
+    // ------------------------------
+    $('#tablaGestion').on('click', '.btn-del', function () {
+
+        let row = table.row($(this).closest('tr')).data();
+        
+        Swal.fire({
+            title: "¿Eliminar gestión?",
+            text: "Esta acción no se puede deshacer.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Eliminar",
+            cancelButtonText: "Cancelar",
+            confirmButtonColor: "#d33"
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                $.ajax({
+                    url: `/gestion-proyectos/${row.id}`,
+                    method: "DELETE",
+                    data: { _token: '{{ csrf_token() }}' },
+                    success: function (res) {
+                        Swal.fire("Eliminado", res.message, "success");
+                        table.ajax.reload();
+                    },
+                    error: function () {
+                        Swal.fire("Error", "No se pudo eliminar", "error");
+                    }
+                });
+
+            }
+        });
+    });
+
+});
   </script>
 @endpush
